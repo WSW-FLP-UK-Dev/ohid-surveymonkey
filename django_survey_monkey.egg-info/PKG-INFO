@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: django-survey-monkey
+Version: 0.1.1
+Summary: SurveyMonkey integration for Django
+Requires-Dist: Django<6.0,>=4.2
+Requires-Dist: djangorestframework<4.0,>=3.14.0

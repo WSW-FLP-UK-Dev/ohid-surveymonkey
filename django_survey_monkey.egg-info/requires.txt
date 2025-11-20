@@ -1,0 +1,2 @@
+Django<6.0,>=4.2
+djangorestframework<4.0,>=3.14.0

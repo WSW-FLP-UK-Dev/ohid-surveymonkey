@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "django-survey-monkey"
+version = "0.1.1"
+description = "SurveyMonkey integration for Django"
+dependencies = [
+    "Django>=4.2,<6.0",
+    "djangorestframework>=3.14.0,<4.0",
+]
+
+[tool.setuptools]
+packages = [
+    "survey_monkey",
+    "survey_monkey.migrations",
+    "survey_monkey.views",
+    "survey_monkey.serializers",
+    "survey_monkey.services",
+]
+include-package-data = true
