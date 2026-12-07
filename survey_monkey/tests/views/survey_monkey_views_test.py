@@ -3,7 +3,9 @@ from unittest.mock import patch
 
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APIClient
+from rest_framework.test import APIClient, APIRequestFactory
+
+from survey_monkey.views import SurveyMonkeyDetailsAPIView
 
 
 @patch("survey_monkey.views.survey_monkey_views.logger")
@@ -33,10 +35,10 @@ class SurveyMonkeyListAPIViewTest(TestCase):
         }
         resp = self.client.get(self.url)
         self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        # the view unwraps SurveyMonkey's envelope and returns only the "data" list
         payload = resp.json()
-        self.assertEqual(payload["page"], 1)
-        self.assertEqual(payload["per_page"], 50)
-        self.assertEqual(payload["data"][0]["id"], "123")
+        self.assertEqual(len(payload), 1)
+        self.assertEqual(payload[0]["id"], "123")
         mock_service_instance.get_surveys.assert_called_once_with(per_page=50, page=1)
 
     def test_list_custom_params_passed_through(self, mock_sm_service_class, logger_mock):
@@ -87,3 +89,17 @@ class SurveyMonkeyDetailsAPIViewTest(TestCase):
         resp = self.client.get(self.detail_url)
         self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(resp.json()["error"], "fail")
+
+
+class SurveyMonkeyDetailsAPIViewDirectCallTest(TestCase):
+    """The URL converter never yields an empty id, so the guard is only reachable by calling the view directly."""
+
+    def test_empty_survey_id_returns_400(self):
+        request = APIRequestFactory().get("/surveys//")
+
+        with patch("survey_monkey.views.survey_monkey_views.SurveyMonkeyService") as service_class:
+            response = SurveyMonkeyDetailsAPIView.as_view()(request, survey_id="")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data["error"], "Survey ID is required")
+        service_class.return_value.get_survey_details.assert_not_called()

@@ -242,3 +242,14 @@ pythonVersion = "3.13"
 [tool.django-stubs]
 # Pin to your dev settings module.
 django_settings_module = "survey_monkey.tests.settings"
+
+# ═══════════════════════════════════════════════════════════════════
+# Coverage — measure the library code only, not the tests themselves
+# ═══════════════════════════════════════════════════════════════════
+
+[tool.coverage.run]
+source = ["survey_monkey"]
+omit = ["*/tests/*", "*/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
