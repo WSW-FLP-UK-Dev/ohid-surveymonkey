@@ -1,8 +1,9 @@
-import requests
 from unittest import TestCase
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
+import requests
 from django.conf import settings
+
 from survey_monkey.services.survey_monkey_service import SurveyMonkeyService
 
 
@@ -13,7 +14,7 @@ class SurveyMonkeyServiceTest(TestCase):
         settings.SURVEYMONKEY_API_BASE_URL = "https://api.test.surveymonkey.com/v3"
         self.service = SurveyMonkeyService()
 
-    @patch("survey_monkey.survey_monkey_service.requests.request")
+    @patch("survey_monkey.services.survey_monkey_service.requests.request")
     def test_make_authenticated_request_success(self, mock_request):
         fake_resp = MagicMock()
         fake_resp.raise_for_status.return_value = None
@@ -36,8 +37,8 @@ class SurveyMonkeyServiceTest(TestCase):
         )
         self.assertEqual(result, {"foo": "bar"})
 
-    @patch("survey_monkey.survey_monkey_service.requests.request")
-    @patch("survey_monkey.survey_monkey_service.logger")
+    @patch("survey_monkey.services.survey_monkey_service.requests.request")
+    @patch("survey_monkey.services.survey_monkey_service.logger")
     def test_make_authenticated_request_http_error(self, mock_logger, mock_request):
         fake_resp = MagicMock()
         fake_resp.raise_for_status.side_effect = requests.exceptions.HTTPError("404")
@@ -50,8 +51,8 @@ class SurveyMonkeyServiceTest(TestCase):
         mock_logger.error.assert_any_call("HTTP Error: %s", fake_resp.raise_for_status.side_effect)
         mock_logger.error.assert_any_call("Response content: %s", fake_resp.content)
 
-    @patch("survey_monkey.survey_monkey_service.requests.request")
-    @patch("survey_monkey.survey_monkey_service.logger")
+    @patch("survey_monkey.services.survey_monkey_service.requests.request")
+    @patch("survey_monkey.services.survey_monkey_service.logger")
     def test_make_authenticated_request_request_exception(self, mock_logger, mock_request):
         mock_request.side_effect = requests.exceptions.RequestException("timeout")
         with self.assertRaises(requests.exceptions.RequestException):

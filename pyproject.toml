@@ -6,10 +6,22 @@ build-backend = "setuptools.build_meta"
 name = "django-survey-monkey"
 version = "0.1.1"
 description = "SurveyMonkey integration for Django"
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.15"
 dependencies = [
     "Django>=4.2,<6.0",
     "djangorestframework>=3.14.0,<4.0",
+    "requests>=2.31,<3.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "basedpyright",
+    "pytest",
+    "pytest-cov",
+    "pytest-django",
+    "django-stubs",
+    "djangorestframework-stubs",
 ]
 
 [tool.setuptools]
@@ -21,3 +33,223 @@ packages = [
     "survey_monkey.services",
 ]
 include-package-data = true
+
+# ═══════════════════════════════════════════════════════════════════
+# Ruff — linter, formatter, import sort, security
+# https://docs.astral.sh/ruff/
+# ═══════════════════════════════════════════════════════════════════
+
+[tool.ruff]
+# `target-version` must match the project's actual Python (the same value
+# that goes in `.python-version`, mise's `[tools] python`, mypy's
+# `python_version`, and basedpyright's `pythonVersion`). pyupgrade rule
+target-version = "py313"
+line-length = 120        # that's the default for black and our existing projects
+indent-width = 4
+
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    "node_modules",
+    "static",
+    "media",
+    "build",
+    "dist",
+    "migrations",   # auto-generated; not worth linting
+]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort (import sorting)
+    "N",   # pep8-naming
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "DJ",  # flake8-django (DJ001 nullable strings, DJ012 model layout, etc.)
+    "A",   # flake8-builtins
+    "C4",  # flake8-comprehensions
+    "S",   # bandit (security)
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific rules (incl. RUF012)
+]
+
+ignore = [
+    "E501", # line too long (handled by formatter)
+    "A003", # class attribute shadowing builtin
+    # (Django models use 'id', 'type', etc.)
+    "RUF012", # mutable class variable without ClassVar
+    # (false positive for Django model fields)
+]
+
+# E402 (Module level import not at top of file):
+# All import statements must be at the very beginning of the file.
+# If you execute any code (like setting an environment variable) before an import, this error triggers.
+
+# E501 (Line too long):
+# The line exceeds your defined character limit (120 in your config)
+# Context: Usually ignored in migrations because auto-generated code often creates very long lines.
+
+# F401 (Module imported but unused):
+# You imported a library or variable but never used it in the code.
+# This litters the namespace and can cause unnecessary memory overhead.
+
+# F403 (from module import * used):
+# Known as a "star import." It is considered bad practice because it's unclear which names are being imported,
+# which can lead to name collisions.
+
+# F405 (Name may be undefined, or defined from star imports):
+# Triggered when you use a variable that wasn't explicitly imported, but a star import was used earlier.
+# Ruff is warning you that it thinks the variable comes from the star import, but it can't be 100% sure.
+
+# S101 (Use of assert detected):
+# In Python, assert statements can be optimized away (removed) when the code is compiled to bytecode with the -O flag.
+# You should never use assert for production logic (like checking user permissions).
+
+# S105 (Possible hardcoded password: "password"):
+# The tool found a string literal being assigned to a variable that looks like a credential (e.g., api_key = "12345").
+
+# S106 (Possible hardcoded password: "password" (argument)):
+# Same as above, but specifically for a function's default argument (e.g., def connect(password="secret"):).
+
+# N806 (Variable in function should be lowercase):
+# According to PEP8, variables defined inside a function or method should be snake_case.
+# If you use UPPER_CASE inside a function, Ruff thinks you are trying to define a constant where you shouldn't.
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401", "F403"]
+
+"**/settings.py" = ["F405", "S105"]
+"**/settings/**" = ["F405", "S105"]
+
+"manage.py" = ["E402"]
+
+"**/tests/**" = ["S101", "S105", "S106", "F401", "F403", "F405"]
+"**/test_*.py" = ["S101", "S105", "S106"]
+
+"**/migrations/*.py" = ["E501", "F401", "N806"]
+"**/models.py" = ["RUF012"]
+
+[tool.ruff.lint.isort]
+combine-as-imports = true
+
+[tool.ruff.lint.isort.sections]
+"django" = ["django"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+
+
+# ═══════════════════════════════════════════════════════════════════
+# Basedpyright — primary type checker
+# https://docs.basedpyright.com/
+#
+# Wired into lefthook pre-push and CI. Without django-stubs /
+# djangorestframework-stubs installed, expect ~10× the noise on Django
+# code (every `Model.objects` access becomes "Unknown").
+# ═══════════════════════════════════════════════════════════════════
+
+[tool.basedpyright]
+# Single-app:        include = ["app"]
+# Multi-app Django:  include = ["accounts", "billing", "core", "tests", "utils"]
+#                    (add every Django app + the project settings package +
+#                    "tests" / "utils" if they hold real source)
+include = ["survey_monkey"]
+
+exclude = [
+    ".venv",
+    "venv",
+    "**/migrations",
+    "**/node_modules",
+    "**/__pycache__",
+    "build",
+    "dist",
+    "static",
+    "media",
+]
+
+# Strictness level.
+# - "standard" — recommended for NEW projects. Good safety, low noise.
+# - "basic"    — preferred for LEGACY codebases. Reduces initial noise
+#                so the team can adopt types gradually.
+typeCheckingMode = "standard"
+
+# Better inference than "Unknown" everywhere — but slower on cold runs.
+useLibraryCodeForTypes = true
+
+# Silence warnings for third-party packages that lack type stubs. The
+# packages themselves still get scanned (see useLibraryCodeForTypes);
+# this just hides the "no stubs found" noise.
+reportMissingTypeStubs = false
+
+# Pin to the project's actual Python version. MUST match `.python-version`,
+# mise's [tools] python, ruff's target-version, and mypy's python_version.
+# Basedpyright uses this to pick the correct stdlib stubs and pyupgrade-
+# style suggestions.
+pythonVersion = "3.13"
+
+# ═══════════════════════════════════════════════════════════════════
+# mypy — optional second-opinion type checker
+#
+# Basedpyright is the primary checker (wired into lefthook + CI).
+# mypy stays as belt-and-suspenders for local runs and any external
+# tool that calls `mypy` directly. Both share the django-stubs /
+# drf-stubs packages, so there's no duplicate stub install.
+#
+# Do NOT wire mypy into lefthook pre-push — keep push-time short and
+# basedpyright as the source of truth.
+# ═══════════════════════════════════════════════════════════════════
+
+# [tool.mypy]
+# python_version = "3.13"
+
+# # Plugins from django-stubs / djangorestframework-stubs.
+# plugins = [
+#     "mypy_django_plugin.main",
+#     "mypy_drf_plugin.main",
+# ]
+
+# # Permissive starter — tighten in follow-up passes once the basedpyright
+# # baseline is also clean. Flip `check_untyped_defs` first, then
+# # `disallow_untyped_defs` per-module via [[tool.mypy.overrides]].
+# ignore_missing_imports = true
+# follow_imports = "silent"
+# warn_unused_ignores = true
+# warn_redundant_casts = true
+# check_untyped_defs = false
+# disallow_untyped_defs = false
+
+# # Excludes:
+# # - migrations: auto-generated, not worth checking
+# # - build/dist: artifacts
+# # - .venv / venv: virtualenv (the `^venv/` regex catches editable-installed
+# #   packages under venv/src/ that would otherwise shadow local Django apps)
+# exclude = [
+#     "migrations/",
+#     "build/",
+#     "dist/",
+#     "\\.venv/",
+#     "^venv/",
+#     "node_modules/",
+#     "__pycache__/",
+# ]
+
+[tool.django-stubs]
+# Pin to your dev settings module.
+django_settings_module = "survey_monkey.tests.settings"
+
+# ═══════════════════════════════════════════════════════════════════
+# Coverage — measure the library code only, not the tests themselves
+# ═══════════════════════════════════════════════════════════════════
+
+[tool.coverage.run]
+source = ["survey_monkey"]
+omit = ["*/tests/*", "*/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true

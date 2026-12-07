@@ -1,1 +1,1 @@
-from .survey_monkey_views import SurveyMonkeyListAPIView, SurveyMonkeyDetailsAPIView
+from .survey_monkey_views import SurveyMonkeyDetailsAPIView, SurveyMonkeyListAPIView

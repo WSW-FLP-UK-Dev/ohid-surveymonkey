@@ -8,4 +8,4 @@ class QuestionSerializer(serializers.Serializer):
     family = serializers.CharField(read_only=True, required=False)
     subtype = serializers.CharField(read_only=True, required=False)
     heading = serializers.ListField(read_only=True, required=False)
-    required = serializers.BooleanField(read_only=True, default=False)
+    required = serializers.BooleanField(read_only=True, default=False)  # pyright: ignore[reportAssignmentType]

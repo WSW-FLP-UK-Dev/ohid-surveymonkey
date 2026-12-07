@@ -1,2 +1,2 @@
-from .survey_list_serializer import SurveyListSerializer
 from .survey_detail_serializer import SurveyDetailSerializer
+from .survey_list_serializer import SurveyListSerializer
