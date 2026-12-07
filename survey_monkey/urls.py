@@ -1,5 +1,6 @@
 from django.urls import path
-from survey_monkey.views import SurveyMonkeyListAPIView, SurveyMonkeyDetailsAPIView
+
+from survey_monkey.views import SurveyMonkeyDetailsAPIView, SurveyMonkeyListAPIView
 
 app_name = "surveymonkey"
 

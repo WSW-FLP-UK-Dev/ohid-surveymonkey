@@ -1,8 +1,9 @@
 # views.py
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework import status
 import logging
+
+from rest_framework import status
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from survey_monkey.services.survey_monkey_service import SurveyMonkeyService
 
@@ -20,10 +21,7 @@ class SurveyMonkeyListAPIView(APIView):
             per_page = min(int(request.query_params.get("per_page", 50)), 1000)
             data = self.sm_service.get_surveys(per_page=per_page, page=page)
 
-            if "data" in data:
-                response_data = data["data"]
-            else:
-                response_data = data
+            response_data = data.get("data", data)
 
             return Response(response_data, status=status.HTTP_200_OK)
 
